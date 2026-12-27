@@ -48,7 +48,20 @@ runs:
       env:
         TARGETS: ${{ inputs.targets }}
       run: |
+        version="${BUILD_VERSION:?BUILD_VERSION was not set}"
+        if [[ ! "$version" =~ ^[A-Za-z0-9._-]+$ ]]; then
+          echo "Error: BUILD_VERSION contains characters that are not valid in a firmware filename." >&2
+          exit 1
+        fi
+
         for target in $TARGETS; do
           firmware="esp32-arduino.${target}.merged.bin"
-          (cd "build/${target}" && sha256sum "$firmware" > "SHA256SUMS-${target}.txt")
+          (
+            cd "build/${target}"
+            checksum="$(sha256sum "$firmware" | cut -c1-7)"
+            versioned_firmware="esp32-arduino.${target}.merged.${checksum}.${version}.bin"
+            mv "$firmware" "$versioned_firmware"
+            sha256sum "$versioned_firmware" > "SHA256SUMS-${target}.txt"
+            echo "${target^^}_FIRMWARE=build/${target}/${versioned_firmware}" >> "$GITHUB_ENV"
+          )
         done
