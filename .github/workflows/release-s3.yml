@@ -72,9 +72,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$RELEASE_VERSION" \
-            build/s3/esp32-arduino.s3.merged.bin \
+            "$S3_FIRMWARE" \
             build/s3/SHA256SUMS-s3.txt \
-            build/c3/esp32-arduino.c3.merged.bin \
+            "$C3_FIRMWARE" \
             build/c3/SHA256SUMS-c3.txt \
             --verify-tag \
             --generate-notes
