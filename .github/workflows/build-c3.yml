@@ -3,12 +3,23 @@ name: Build ESP32-C3 firmware
 on:
   push:
     branches:
-      - "**"
-  pull_request:
+      - ps4
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-c3-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -19,7 +30,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build C3 firmware and checksum
+      - name: Build C3 firmware
         uses: ./.github/actions/build-firmware
         with:
           targets: c3

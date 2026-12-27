@@ -3,12 +3,23 @@ name: Build ESP32-S3 firmware
 on:
   push:
     branches:
-      - "**"
-  pull_request:
+      - ps4
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-s3-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -19,7 +30,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build S3 firmware and checksum
+      - name: Build S3 firmware
         uses: ./.github/actions/build-firmware
         with:
           targets: s3
