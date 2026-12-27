@@ -77,6 +77,12 @@ Start the **Release ESP32 firmware** workflow from the `ps4` branch and enter a 
 
 S3 and C3 firmware assets are named `esp32-arduino.<target>.merged.<sha256-first-7>.<release-tag>.bin`, for example `esp32-arduino.s3.merged.a1b2c3d.v1.0.7.bin`. Non-release CI builds use a `dev-<commit-sha-first-7>` identifier in place of the release tag.
 
+## CI checks
+
+Pull requests, merge-queue batches, and branch pushes run quick checks only: GitHub Actions workflow linting and Shell/Python syntax checks. The quick checks cancel older runs for the same PR or branch when new commits arrive. Full S3 and C3 firmware builds run after relevant changes reach `ps4`, nightly at 02:00 UTC, or when manually dispatched; documentation, license, ignore-file, and workflow-only changes skip the post-merge builds. Release builds remain triggered by release tags or the release workflow.
+
+To batch and serialize pre-merge validation, enable a merge queue for the `ps4` branch in the repository's branch protection settings and require the `Quick checks / quick-checks` status check. The `merge_group` trigger validates queued merge batches; repository settings are required to activate the queue itself.
+
 ## Manifest updates
 
 ESP32 serves each AppCache manifest with a random 16-digit hexadecimal `# VERSION` comment generated once per boot and HTTP no-cache headers. The version stays the same until ESP32 restarts, so a browser's final manifest consistency check receives identical content. The resource list is preserved; LittleFS manifests remain uncompressed so the server can edit the response without writing flash. Rebuild and flash both the firmware and LittleFS image when applying this change (the merged images include both).
