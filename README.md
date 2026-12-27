@@ -73,7 +73,7 @@ The host selector displays the source commit SHA-1, release tag (or a developmen
 
 ## Releases
 
-Start the **Release ESP32 firmware** workflow from the `ps4` branch and enter a version in `vX.Y.Z` format. CI checks that the tag is new, builds both S3 and C3 firmware, then creates and pushes the annotated tag and publishes the firmware, checksums, and generated release notes. The tag is created only after both firmware builds succeed. Pushing a `v*` tag directly also continues to build and publish a release.
+Start the **Release ESP32 firmware** workflow from the `ps4` branch and enter a version in `vX.Y.Z` format. CI checks that the tag is new, builds both S3 and C3 firmware, then creates and pushes the annotated tag and publishes both firmware files, one combined `SHA256SUMS.txt`, and generated release notes. The tag is created only after both firmware builds succeed. Pushing a `v*` tag directly also continues to build and publish a release.
 
 S3 and C3 firmware assets are named `esp32-arduino.<target>.merged.<sha256-first-7>.<release-tag>.bin`, for example `esp32-arduino.s3.merged.a1b2c3d.v1.0.7.bin`. Non-release CI builds use a `dev-<commit-sha-first-7>` identifier in place of the release tag.
 
