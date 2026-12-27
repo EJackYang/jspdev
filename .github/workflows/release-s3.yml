@@ -49,7 +49,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build S3 and C3 firmware and checksums
+      - name: Build S3 and C3 firmware and combined checksum manifest
         uses: ./.github/actions/build-firmware
         env:
           BUILD_VERSION: ${{ env.RELEASE_VERSION }}
@@ -73,8 +73,7 @@ jobs:
         run: |
           gh release create "$RELEASE_VERSION" \
             "$S3_FIRMWARE" \
-            build/s3/SHA256SUMS-s3.txt \
             "$C3_FIRMWARE" \
-            build/c3/SHA256SUMS-c3.txt \
+            build/SHA256SUMS.txt \
             --verify-tag \
             --generate-notes

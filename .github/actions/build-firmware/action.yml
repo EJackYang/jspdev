@@ -1,5 +1,5 @@
 name: Build ESP32 firmware
-description: Install dependencies, build mklittlefs and selected firmware targets, and create SHA256 checksums.
+description: Install dependencies, build mklittlefs and selected firmware targets, and create a combined SHA256 manifest.
 
 inputs:
   targets:
@@ -43,7 +43,7 @@ runs:
           make "$target"
         done
 
-    - name: Create SHA256 checksums
+    - name: Create combined SHA256 manifest
       shell: bash
       env:
         TARGETS: ${{ inputs.targets }}
@@ -54,6 +54,7 @@ runs:
           exit 1
         fi
 
+        : > build/SHA256SUMS.txt
         for target in $TARGETS; do
           firmware="esp32-arduino.${target}.merged.bin"
           (
@@ -61,7 +62,7 @@ runs:
             checksum="$(sha256sum "$firmware" | cut -c1-7)"
             versioned_firmware="esp32-arduino.${target}.merged.${checksum}.${version}.bin"
             mv "$firmware" "$versioned_firmware"
-            sha256sum "$versioned_firmware" > "SHA256SUMS-${target}.txt"
+            sha256sum "$versioned_firmware" >> ../SHA256SUMS.txt
             echo "${target^^}_FIRMWARE=build/${target}/${versioned_firmware}" >> "$GITHUB_ENV"
           )
         done
