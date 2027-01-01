@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
+
 if [ "$#" -ne 3 ]; then
     echo "Usage: $0 {minimize|datadir} SOURCE_DIR OUTPUT_DIR" >&2
     exit 2
 fi
+
 MODE="$1"
 SOURCE_DIR="$2"
 OUTPUT_DIR="$3"
+
 case "$MODE" in
     minimize)
         REQUIRED_TOOLS=(terser cleancss html-minifier-terser jq svgo)
@@ -19,19 +23,23 @@ case "$MODE" in
         exit 2
         ;;
 esac
+
 for tool in "${REQUIRED_TOOLS[@]}"; do
     command -v "$tool" >/dev/null 2>&1 || {
         echo "Error: $tool is required (run ./install-deps.sh)" >&2
         exit 1
     }
 done
+
 test -d "$SOURCE_DIR" || {
     echo "Error: source data directory was not found: $SOURCE_DIR" >&2
     exit 1
 }
+
 minimize_file() {
     local file="$1"
     local tmp_file="${file}.minimize.tmp"
+
     case "$file" in
         *.js|*.mjs)
             # Terser only reformats here; compression and name mangling are opt-in.
@@ -63,9 +71,11 @@ minimize_file() {
             return
             ;;
     esac
+
     chmod --reference="$file" "$tmp_file"
     mv -f "$tmp_file" "$file"
 }
+
 rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"
 tar -C "$SOURCE_DIR" \
@@ -73,6 +83,7 @@ tar -C "$SOURCE_DIR" \
     --exclude='*/.git' \
     -cf - . | tar -C "$OUTPUT_DIR" -xf -
 find "$OUTPUT_DIR" -type f -name '*.gz' -delete
+
 if [ "$MODE" = minimize ]; then
     echo "Minimizing JS, MJS, CSS, HTML, JSON and SVG files..."
     while IFS= read -r -d '' file; do
@@ -82,17 +93,6 @@ if [ "$MODE" = minimize ]; then
         -name '*.js' -o \
         -name '*.mjs' -o \
         -name '*.css' -o \
-
-    
-        
-          
-    
-
-        
-        Expand All
-    
-    @@ -99,9 +100,12 @@ if [ "$MODE" = minimize ]; then
-  
         -name '*.html' -o \
         -name '*.json' -o \
         -name '*.svg' \
@@ -109,17 +109,6 @@ else
         -name '*.html' -o \
         -name '*.js' -o \
         -name '*.mjs' -o \
-
-    
-        
-          
-    
-
-        
-        Expand All
-    
-    @@ -111,6 +115,7 @@ else
-  
         -name '*.elf' -o \
         -name '*.bin' -o \
         -name '*.svg' -o \
